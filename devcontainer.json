@@ -1,0 +1,189 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the README at:
+// https://github.com/microsoft/vscode-dev-containers/tree/v0.234.0/containers/kubernetes-helm-minikube
+{
+	"name": "platform-gitops",
+	"build": {
+		"dockerfile": "Dockerfile",
+		// Update 'VARIANT' to pick an Debian version: bullseye, buster
+		// Use bullseye on local arm64/Apple Silicon.
+		"args": {
+			"VARIANT": "trixie",
+			"USERNAME": "vscode"
+		}
+	},
+	"mounts": [
+		"source=${localWorkspaceFolder}/.devcontainer,target=/commandhistory,type=bind,consistency=cached",
+		"source=${localWorkspaceFolder}/.devcontainer/powershell,target=/home/vscode/.local/share/powershell,type=bind,consistency=cached",
+		"source=${localEnv:HOME}/Library/Caches,target=/caches,type=bind,consistency=cached",
+		"source=/dev/shm,target=/dev/shm,type=bind"
+	],
+	"containerEnv": {
+		"WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
+		"POSH_THEME": "${containerWorkspaceFolder}/.devcontainer/oh-my-posh/jandedobbeleer.omp.json",
+		"KUBBERNETES_PROFILE": "platform-gitops",
+		"AWS_PROFILE": "default",
+		"AWS_REGION": "us-east-1",
+		"AWS_PAGER": "",
+		"no_proxy": "kind-registry",
+		"PROMETHEUS_URL": "http://localhost:8087",
+		"ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+		"PERPLEXITY_API_KEY": "${localEnv:PERPLEXITY_API_KEY}"
+	},
+	"remoteEnv": {
+		"ANTHROPIC_API_KEY": "${containerEnv:ANTHROPIC_API_KEY}",
+		"PERPLEXITY_API_KEY": "${containerEnv:PERPLEXITY_API_KEY}"
+	},
+	"runArgs": [
+		"--device=/dev/snd:/dev/snd"
+	],	
+	"customizations": {
+		"vscode": {
+			// Set *default* container specific settings.json values on container create.
+			"settings": {
+				"dev.containers.copyGitConfig": true,
+				"dev.containers.dockerCredentialHelper": true,
+				"dev.containers.githubCLILoginWithToken": true,				
+				"cSpell.enabledFileTypes": {
+        			"*": false,
+					"markdown": true
+    			},
+				"accessibility.voice.keywordActivation": "inlineChat",
+				"github.copilot.chat.voiceRecognition": true,
+				"powershell.powerShellAdditionalExePaths": {
+					"pwsh": "/usr/local/bin/pwsh"
+				},
+				"terminal.integrated.enableImages": true,
+				"terminal.integrated.fontLigatures.enabled": true,
+				"triggerTaskOnSave.tasks": {
+					"markdown-validate" : [
+					  "cspell.json",
+					  "docs/**/*.md",
+					  "docs/**/dictionary.txt",
+					  "README.md"
+					],
+					"ruler-apply" : [
+					  ".ruler/**/*"
+					]					
+				}				
+			},
+			// Add the IDs of extensions you want installed when the container is created.
+			"extensions": [
+				"github.vscode-github-actions",
+				"github.vscode-pull-request-github",
+				"amazonwebservices.aws-toolkit-vscode",
+				"davidAnson.vscode-markdownlint",
+				"gitHub.copilot",
+				"github.copilot-chat",
+				"gruntfuggly.todo-tree",
+				"gruntfuggly.triggertaskonsave",
+				"hediet.vscode-drawio",
+				"kcl.kcl-vscode-extension",
+				"ms-kubernetes-tools.vscode-kubernetes-tools",
+				"ms-vscode.powershell",
+				"redhat.vscode-yaml",
+				"streetsidesoftware.code-spell-checker",
+				"vstirbu.vscode-mermaid-preview"					
+			]
+		}
+	},
+	// Use 'postCreateCommand' to run commands after the container is created.
+	"postCreateCommand": ".devcontainer/postcreate.sh",
+	// Use 'postStartCommand' to run commands after the container is created like starting minikube.
+	"postStartCommand": ".devcontainer/poststart.sh",
+	// Minikube does not like running as root, so use a non-root user.
+	"remoteUser": "vscode",
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	"forwardPorts": [
+		"localhost:1313",
+		"localhost:8080",
+		"localhost:8081",
+		"localhost:8085",
+		"localhost:8086",
+		"localhost:8087",
+		"localhost:8088"
+	],
+	"portsAttributes": {
+		"1313": {
+			"label": "hugo",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		},
+		"8080": {
+			"label": "argocd-ui",
+			"protocol": "https",
+			"onAutoForward": "silent"
+		},
+		"8081": {
+			"label": "komoplane-ui",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		},
+		"8085": {
+			"label": "grafana-ui",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		}	,				
+		"8086": {
+			"label": "alertmanager-ui",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		},			
+		"8087": {
+			"label": "prometheus",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		},
+		"8088": {
+			"label": "jaeger-ui",
+			"protocol": "http",
+			"onAutoForward": "silent"
+		}			
+	},
+	// See: https://containers.dev/features
+	"features": {
+		"ghcr.io/devcontainers/features/docker-in-docker:4": {
+			"version": "latest",
+			// https://github.com/devcontainers/features/issues/743
+			"dockerDashComposeVersion": "v2",
+			"moby": "false"
+		},
+		"ghcr.io/devcontainers/features/github-cli:1": {
+			"version": "latest"
+		},
+		"ghcr.io/mpriscella/features/kind:1": {
+			"version": "latest"
+		},
+		"ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+			"version": "latest",
+			"minikube": "none"
+		},
+		"ghcr.io/guiyomh/features/just:0": {
+			"version": "latest"
+		},	
+		"ghcr.io/devcontainers/features/go:1": {
+            "version": "latest"
+        },
+        "ghcr.io/devcontainers/features/hugo:1": {
+            "version": "latest",
+            "extended": true
+        },		
+		"ghcr.io/devcontainers/features/node:2": {
+			"version": "lts"
+		},
+		"ghcr.io/devcontainers/features/powershell:2.0.2": {
+			"version": "latest"
+		},
+		"ghcr.io/devcontainers/features/aws-cli:1": {
+			"version": "latest"
+		},
+		"ghcr.io/dhoeric/features/k9s:1": {
+			"version": "latest"
+		},
+		"ghcr.io/devcontainers/features/python:1": {
+			"version": "latest"
+		},		
+		"ghcr.io/jsburckhardt/devcontainer-features/uv:1": {
+			"version": "latest"
+		}
+	}
+}
